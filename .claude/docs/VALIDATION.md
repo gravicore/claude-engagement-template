@@ -48,7 +48,10 @@ the eight jobs of `validate.yml`, which has no path filter on `pull_request`. Tw
 **not required**, because a required check that never runs leaves the PR pending forever:
 
 - `validate-frontmatter` runs only when a skill, agent or command file changes.
-- `scan-plugins` runs only when `.claude-plugin/marketplace.json` or `.github/policy/` changes.
+- `scan-plugins` runs only when `.claude-plugin/marketplace.json` or `.github/policy/` changes. When the
+  `ANTHROPIC_API_KEY` secret is not available to the run (not set yet, or a pull request from a fork) the job passes
+  without scanning and raises a "Plugin security scan did NOT run" warning annotation and job summary. A green
+  `scan-plugins` with that warning is not a clean scan.
 
 Pushes that touch only `.planning/**` or `docs/**` skip `validate.yml` (the push trigger has `paths-ignore`); pull
 requests always run all eight regardless of which files they touch.

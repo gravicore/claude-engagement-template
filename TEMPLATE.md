@@ -97,7 +97,9 @@ Do not substitute placeholders by hand and do not run init in the template repo 
   a Claude Code PreToolUse hook refuses a Claude Code write that would add one (a local convenience that Bash
   redirects and other tools bypass). Do not list the engagement name itself; it legitimately appears in the root docs.
 - **Secrets**: add the `ANTHROPIC_API_KEY` Actions secret in the hosting org or repo. The `scan-plugins` workflow
-  needs it and was skipped while the repo was a template.
+  needs it and was skipped while the repo was a template. Until the secret is set (and on any pull request from a
+  fork, which never receives secrets) the job still goes green but does not scan: it raises a "Plugin security scan did
+  NOT run" warning annotation and job summary. Treat that warning as an open item on the pull request, not as a pass.
 - **Repo settings**: allow squash merge only, and enable automatic deletion of merged head branches.
 
 ## 5. Branch protection (human act)
