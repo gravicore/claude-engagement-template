@@ -1,4 +1,6 @@
 <!-- template:begin -->
+<!-- Two titles exist only in template state: init removes this block, this exemption with it. -->
+<!-- markdownlint-disable MD025 -->
 
 # Claude engagement template
 
@@ -42,7 +44,7 @@ CI skips the checks that cannot pass with unresolved placeholders.
 Version 0.1.0. The `sdlc` skills were generalized from a single-product original and pass the structural checks
 in this repo, but none has yet been run end to end from this template, and the `tests.yaml` suites have only been
 exercised with promptfoo's echo provider, not against a live model. Treat the first engagement as the hardening
-pass. Local `mise run validate` needs the Python `jsonschema` package importable; CI installs it.
+pass. Local `mise run validate` gets the Python `jsonschema` package through `uv`, so nothing is installed into your system Python; CI installs it with pip.
 
 ## License
 

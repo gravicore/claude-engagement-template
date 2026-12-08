@@ -22,28 +22,25 @@ run = [
 [tasks.format-check]
 description = "Check formatting without writing - mirrors CI BOOT-19"
 run = [
-  "npx prettier --check '**/*.{md,json,yml,yaml}' --ignore-path .prettierignore",
+  "prettier --check '**/*.{md,json,yml,yaml}' --ignore-path .prettierignore",
   "find . -name '*.sh' -not -path './.git/*' -print0 | xargs -0 shfmt -i 2 -ci -d",
 ]
 
 [tasks.format]
 description = "Auto-format Markdown, JSON, YAML, and shell scripts"
 run = [
-  "npx prettier --write '**/*.{md,json,yml,yaml}' --ignore-path .prettierignore",
+  "prettier --write '**/*.{md,json,yml,yaml}' --ignore-path .prettierignore",
   "find . -name '*.sh' -not -path './.git/*' -print0 | xargs -0 shfmt -i 2 -ci -w",
 ]
 
 [tasks.validate]
 description = "Validate structural checks - mirrors CI validate-plugin-integrity job; excludes skill-length warning (non-blocking)"
 run = [
-  """python3 - << 'PYEOF'
+  # jsonschema comes from uv, in a throwaway environment on a uv-managed Python: a system python3 is often externally
+  # managed (PEP 668, the Homebrew default) and refuses a pip install, and uv's search for one can stall on a pyenv shim.
+  """uv run --no-project --managed-python --with jsonschema==4.20.0 python - << 'PYEOF'
 import json, sys, os
-try:
-    import jsonschema
-except ImportError:
-    import subprocess
-    subprocess.check_call([sys.executable, '-m', 'pip', 'install', 'jsonschema==4.20.0', '-q'])
-    import jsonschema
+import jsonschema
 errors = []
 schema_path = 'schemas/plugin.json'
 if not os.path.exists(schema_path):
