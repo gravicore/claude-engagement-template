@@ -22,28 +22,25 @@ run = [
 [tasks.format-check]
 description = "Check formatting without writing - mirrors CI BOOT-19"
 run = [
-  "npx prettier --check '**/*.{md,json,yml,yaml}' --ignore-path .prettierignore",
+  "prettier --check '**/*.{md,json,yml,yaml}' --ignore-path .prettierignore",
   "find . -name '*.sh' -not -path './.git/*' -print0 | xargs -0 shfmt -i 2 -ci -d",
 ]
 
 [tasks.format]
 description = "Auto-format Markdown, JSON, YAML, and shell scripts"
 run = [
-  "npx prettier --write '**/*.{md,json,yml,yaml}' --ignore-path .prettierignore",
+  "prettier --write '**/*.{md,json,yml,yaml}' --ignore-path .prettierignore",
   "find . -name '*.sh' -not -path './.git/*' -print0 | xargs -0 shfmt -i 2 -ci -w",
 ]
 
 [tasks.validate]
 description = "Validate structural checks - mirrors CI validate-plugin-integrity job; excludes skill-length warning (non-blocking)"
 run = [
-  """python3 - << 'PYEOF'
+  # jsonschema comes from uv, in a throwaway environment on a uv-managed Python: a system python3 is often externally
+  # managed (PEP 668, the Homebrew default) and refuses a pip install, and uv's search for one can stall on a pyenv shim.
+  """uv run --no-project --managed-python --with jsonschema==4.20.0 python - << 'PYEOF'
 import json, sys, os
-try:
-    import jsonschema
-except ImportError:
-    import subprocess
-    subprocess.check_call([sys.executable, '-m', 'pip', 'install', 'jsonschema==4.20.0', '-q'])
-    import jsonschema
+import jsonschema
 errors = []
 schema_path = 'schemas/plugin.json'
 if not os.path.exists(schema_path):
@@ -75,6 +72,16 @@ if os.path.exists(schema_path2) and os.path.exists('.claude-plugin/marketplace.j
             jsonschema.validate(entry, schema2); print(f'OK: marketplace entry {entry.get("name")}')
         except jsonschema.ValidationError as e:
             errors.append(f'SCHEMA ERROR marketplace entry: {e.message}')
+if not os.path.exists('.engagement.json'):
+    errors.append('MISSING: .engagement.json')
+else:
+    with open('schemas/engagement.json') as f:
+        schema3 = json.load(f)
+    try:
+        with open('.engagement.json') as f:
+            jsonschema.validate(json.load(f), schema3); print('OK: .engagement.json')
+    except (json.JSONDecodeError, jsonschema.ValidationError) as e:
+        errors.append(f'SCHEMA ERROR .engagement.json: {getattr(e, "message", e)}')
 if errors:
     [print(e) for e in errors]; sys.exit(1)
 print('OK: schema validation passed')
@@ -112,7 +119,7 @@ PYEOF""",
   """python3 - << 'PYEOF'
 import re, sys, os
 _reg = '.claude-plugin/marketplace.json'
-if os.path.exists(_reg) and re.search(r'[{][{](ENGAGEMENT_NAME|ENGAGEMENT_SLUG|GITHUB_ORG|MARKETPLACE_NAME|COMPLIANCE_REGIMES)[}][}]', open(_reg).read()):
+if os.path.exists(_reg) and re.search(r'[{][{](ENGAGEMENT_NAME|ENGAGEMENT_SLUG|GITHUB_ORG|MARKETPLACE_NAME|COMPLIANCE_REGIMES|PREFIX)[}][}]', open(_reg).read()):
     print('OK: template state - client name check skipped until init has run'); sys.exit(0)
 if not os.path.exists('.clients'):
     print('OK: no .clients file - skipping'); sys.exit(0)
@@ -184,6 +191,8 @@ if errors:
     [print(f'ERROR: Full skill missing tests.yaml: {p}') for p in errors]; sys.exit(1)
 print('OK: all full skills have sibling tests.yaml')
 PYEOF""",
+  "python3 scripts/check-naming.py",
+  "python3 scripts/check-plugin-owners.py",
 ]
 
 [tasks.test]

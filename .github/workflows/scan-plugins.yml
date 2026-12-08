@@ -40,9 +40,30 @@ jobs:
             echo "template=false" >> "$GITHUB_OUTPUT"
           fi
 
+      # Without the secret the scan cannot run (an instance that has not set it yet, or a pull request from a fork).
+      # Skip it loudly: a warning annotation and a job summary line, so a green run is never read as a clean scan.
+      - name: Detect API secret
+        id: secret
+        if: steps.state.outputs.template != 'true'
+        env:
+          HAS_API_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+        run: |
+          if [ "$HAS_API_KEY" = "true" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            msg="ANTHROPIC_API_KEY is not available to this run, so the plugin security scan was skipped."
+            echo "::warning title=Plugin security scan did NOT run::$msg This is not a passing scan."
+            {
+              echo "## Plugin security scan did NOT run"
+              echo
+              echo "$msg No plugin in this change has been scanned. Set the secret and re-run this workflow."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       # yamllint disable-line rule:line-length
       - uses: anthropics/claude-plugins-community/.github/actions/scan-plugins@b277757588871fe55b2620de8c6dfda470e2e9d8
-        if: steps.state.outputs.template != 'true'
+        if: steps.state.outputs.template != 'true' && steps.secret.outputs.present == 'true'
         with:
           anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
           policy-prompt: .github/policy/prompt.md
