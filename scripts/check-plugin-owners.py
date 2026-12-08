@@ -54,7 +54,10 @@ def read_codeowners():
 
 
 def plugin_lines_below_marker():
-    """Plugin directory lines that come after the security-owned marker, where they would override it."""
+    """Plugin directory lines that come after the security-owned marker, where they would override it.
+
+    Returns None when the marker is not in the file: without it nothing can tell which block a line is in.
+    """
     below, seen = [], False
     with open(CODEOWNERS) as f:
         for raw in f:
@@ -67,7 +70,7 @@ def plugin_lines_below_marker():
             path = normalize(line.split()[0])
             if path is not None and path.startswith('plugins/') and path.count('/') == 1:
                 below.append(path)
-    return below
+    return below if seen else None
 
 
 def read_fields(path):
@@ -92,7 +95,13 @@ def main():
 
     owners = read_codeowners()
     errors = []
-    for path in plugin_lines_below_marker():
+    below = plugin_lines_below_marker()
+    if below is None:
+        errors.append(
+            f'CODEOWNERS: the marker line "{SECURITY_MARKER}" is missing from {CODEOWNERS}. This check and '
+            f'scripts/new-plugin.py find the security-owned block by that exact text; restore it above the block'
+        )
+    for path in below or []:
         errors.append(
             f'CODEOWNERS: the /{path}/ line is below the security-owned marker, where it would take that '
             f"plugin's hooks, manifest and scripts back from the security owners; move it into the plugins block"

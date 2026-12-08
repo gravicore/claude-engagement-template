@@ -91,6 +91,11 @@ def main():
         codeowners = f.read()
     if re.search(rf'^/?plugins/{re.escape(name)}/?\s', codeowners, re.MULTILINE):
         die(f'{CODEOWNERS} already has a line for plugins/{name}/')
+    if SECURITY_MARKER not in codeowners:
+        die(
+            f'{CODEOWNERS} has no "{SECURITY_MARKER}" marker line, so there is no safe place for the plugin line: '
+            f'below the security-owned block it would take the plugin\'s hooks and scripts back. Restore the marker.'
+        )
 
     author = (marketplace.get('owner') or {}).get('name') or prefix
     manifest = {
@@ -158,12 +163,8 @@ def main():
     # The plugin line goes above the security-owned block: the last matching pattern wins.
     marker_at = codeowners.find(SECURITY_MARKER)
     with open(CODEOWNERS, 'w') as f:
-        if marker_at == -1:
-            f.write(codeowners if codeowners.endswith('\n') else codeowners + '\n')
-            f.write(owners_line)
-        else:
-            head = codeowners[:marker_at].rstrip('\n') + '\n'
-            f.write(head + owners_line + '\n' + codeowners[marker_at:])
+        head = codeowners[:marker_at].rstrip('\n') + '\n'
+        f.write(head + owners_line + '\n' + codeowners[marker_at:])
     marketplace.setdefault('plugins', []).append(entry)
     with open(MARKETPLACE, 'w') as f:
         json.dump(marketplace, f, indent=2)

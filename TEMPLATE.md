@@ -89,7 +89,7 @@ Do not substitute placeholders by hand and do not run init in the template repo 
 
 - **CODEOWNERS** (`.github/CODEOWNERS`): it names two teams in the hosting org. `<slug>-maintainers` owns the general
   paths and the `sdlc` plugin; `<slug>-admins` owns the security-owned block (CI, `.claude/settings.json` and hooks,
-  the registry, repo scripts, and every plugin's manifest, hooks, MCP config and scripts). Create both teams or edit
+  the registry, repo scripts and mise tasks, and every plugin's manifest, hooks, MCP config and scripts). Create both teams or edit
   the file to existing ones, give each write access, and make the maintainers change in
   `plugins/sdlc/references/OWNERS.md` too. Every plugin directory needs its own CODEOWNERS line, above the
   security-owned block, and an `OWNERS.md`; CI fails a plugin without both, where the two name different owners, or

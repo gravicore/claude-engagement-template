@@ -14,7 +14,8 @@
 
 # --- 1. General ---
 # Instruction files (CLAUDE.md, AGENTS.md, .claude/rules/, .claude/docs/), docs and templates steer Claude but
-# execute nothing. templates/ is copied into every onboarded repository.
+# execute nothing. templates/ is copied into every onboarded repository. The manifest schemas (schemas/) are
+# reviewed here too: they validate manifests and run nothing.
 *                                   @{{GITHUB_ORG}}/{{ENGAGEMENT_SLUG}}-maintainers
 
 # --- 2. Plugins: one line each ---
@@ -32,9 +33,9 @@
 # The marketplace registry: an entry's source decides which code is installed on a workstation.
 /.claude-plugin/                    @{{GITHUB_ORG}}/{{ENGAGEMENT_SLUG}}-admins
 
-# Tooling that runs in CI and at commit time, and the rules it enforces.
+# Scripts that run in CI and at commit time (the owner and naming checks among them), the local task definitions
+# contributors run with mise, the secret-scan allow-list and the client-name block-list.
 /scripts/                           @{{GITHUB_ORG}}/{{ENGAGEMENT_SLUG}}-admins
-/schemas/                           @{{GITHUB_ORG}}/{{ENGAGEMENT_SLUG}}-admins
 /.mise.toml                         @{{GITHUB_ORG}}/{{ENGAGEMENT_SLUG}}-admins
 /.gitleaks.toml                     @{{GITHUB_ORG}}/{{ENGAGEMENT_SLUG}}-admins
 /.clients                           @{{GITHUB_ORG}}/{{ENGAGEMENT_SLUG}}-admins
