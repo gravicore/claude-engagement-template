@@ -20,7 +20,7 @@ before: an empty plugin is one more thing to own.
 ## Plugins in this marketplace
 
 Keep this table current. `scripts/new-plugin.py` creates the plugin; add its row here in the same pull request. The
-owner of each plugin is recorded in `CODEOWNERS` and in the plugin's `references/OWNERS.md`, not here.
+owner of each plugin is recorded in `.github/CODEOWNERS` and in the plugin's `references/OWNERS.md`, not here.
 
 | Plugin | Layer   | Audience              |
 | ------ | ------- | --------------------- |
@@ -48,8 +48,9 @@ owner of each plugin is recorded in `CODEOWNERS` and in the plugin's `references
 Every plugin has two records, and CI (`scripts/check-plugin-owners.py`) fails a plugin that lacks either or where they
 disagree:
 
-- **`CODEOWNERS`** has a line for the plugin's own directory. The catch-all and a `plugins/*` wildcard do not count.
-  This routes every pull request that touches the plugin to its owner.
+- **`.github/CODEOWNERS`** has a line for the plugin's own directory. The catch-all and a `plugins/*` wildcard do not count.
+  This routes every pull request that touches the plugin to its owner. The plugin's manifest, hooks, MCP config and
+  any script or executable in it are routed to the security owners instead, by the last block of that file.
 - **`plugins/<plugin>/references/OWNERS.md`** names the owner team, the audience, the chat channel, and where skill
   requests and bug reports go. It is the entry point for people who will never open a pull request.
 

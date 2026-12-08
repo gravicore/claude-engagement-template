@@ -1,0 +1,53 @@
+# Code owners for {{ENGAGEMENT_SLUG}}. Every owner named here must be a team or user with write access to this repo.
+# The two team names below are defaults: replace them with teams that exist in the hosting org (TEMPLATE.md, section 4).
+#
+# The last matching pattern wins, so the order of the three blocks below matters:
+#   1. General: everything not named later, reviewed by the marketplace maintainers.
+#   2. Plugins: one line per plugin directory, naming the team that owns that plugin's skills and references.
+#   3. Security-owned: anything that executes code, grants Claude permissions, holds a control or can pull in
+#      outside code, reviewed by the admins team. It must stay the last block, or a plugin line would take those
+#      paths back.
+#
+# CI (scripts/check-plugin-owners.py) fails a plugin directory that has no line of its own (the catch-all and a
+# plugins/* wildcard do not count), a plugin line placed below the security-owned marker, and an owner here that
+# plugins/<plugin>/references/OWNERS.md does not name. scripts/new-plugin.py adds a new plugin's line in block 2.
+
+# --- 1. General ---
+# Instruction files (CLAUDE.md, AGENTS.md, .claude/rules/, .claude/docs/), docs and templates steer Claude but
+# execute nothing. templates/ is copied into every onboarded repository.
+*                                   @{{GITHUB_ORG}}/{{ENGAGEMENT_SLUG}}-maintainers
+
+# --- 2. Plugins: one line each ---
+/plugins/sdlc/                      @{{GITHUB_ORG}}/{{ENGAGEMENT_SLUG}}-maintainers
+
+# --- 3. Security-owned paths: keep this block last ---
+# CI, git hooks, the scan policy, the branch-protection reference and this file.
+/.github/                           @{{GITHUB_ORG}}/{{ENGAGEMENT_SLUG}}-admins
+/.github/CODEOWNERS                 @{{GITHUB_ORG}}/{{ENGAGEMENT_SLUG}}-admins
+
+# What Claude may do without asking in this repo, and the hooks that run on every contributor's machine.
+/.claude/settings.json              @{{GITHUB_ORG}}/{{ENGAGEMENT_SLUG}}-admins
+/.claude/hooks/                     @{{GITHUB_ORG}}/{{ENGAGEMENT_SLUG}}-admins
+
+# The marketplace registry: an entry's source decides which code is installed on a workstation.
+/.claude-plugin/                    @{{GITHUB_ORG}}/{{ENGAGEMENT_SLUG}}-admins
+
+# Tooling that runs in CI and at commit time, and the rules it enforces.
+/scripts/                           @{{GITHUB_ORG}}/{{ENGAGEMENT_SLUG}}-admins
+/schemas/                           @{{GITHUB_ORG}}/{{ENGAGEMENT_SLUG}}-admins
+/.mise.toml                         @{{GITHUB_ORG}}/{{ENGAGEMENT_SLUG}}-admins
+/.gitleaks.toml                     @{{GITHUB_ORG}}/{{ENGAGEMENT_SLUG}}-admins
+/.clients                           @{{GITHUB_ORG}}/{{ENGAGEMENT_SLUG}}-admins
+
+# Inside any plugin: the manifest, hooks, MCP servers, executables and scripts.
+/plugins/*/.claude-plugin/          @{{GITHUB_ORG}}/{{ENGAGEMENT_SLUG}}-admins
+/plugins/*/.mcp.json                @{{GITHUB_ORG}}/{{ENGAGEMENT_SLUG}}-admins
+/plugins/*/hooks/                   @{{GITHUB_ORG}}/{{ENGAGEMENT_SLUG}}-admins
+/plugins/**/bin/                    @{{GITHUB_ORG}}/{{ENGAGEMENT_SLUG}}-admins
+/plugins/**/scripts/                @{{GITHUB_ORG}}/{{ENGAGEMENT_SLUG}}-admins
+/plugins/**/*.sh                    @{{GITHUB_ORG}}/{{ENGAGEMENT_SLUG}}-admins
+/plugins/**/*.py                    @{{GITHUB_ORG}}/{{ENGAGEMENT_SLUG}}-admins
+/plugins/**/*.js                    @{{GITHUB_ORG}}/{{ENGAGEMENT_SLUG}}-admins
+/plugins/**/*.mjs                   @{{GITHUB_ORG}}/{{ENGAGEMENT_SLUG}}-admins
+/plugins/**/*.cjs                   @{{GITHUB_ORG}}/{{ENGAGEMENT_SLUG}}-admins
+/plugins/**/*.ts                    @{{GITHUB_ORG}}/{{ENGAGEMENT_SLUG}}-admins

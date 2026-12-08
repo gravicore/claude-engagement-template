@@ -87,9 +87,14 @@ Do not substitute placeholders by hand and do not run init in the template repo 
 
 ## 4. Finish setup (manual)
 
-- **CODEOWNERS**: it names a team called `<slug>-maintainers` in the hosting org. Create that team or edit the file to
-  an existing one, and make the same change in `plugins/sdlc/references/OWNERS.md`. Every plugin directory needs its
-  own CODEOWNERS line and an `OWNERS.md`; CI fails a plugin without both, or where the two name different owners.
+- **CODEOWNERS** (`.github/CODEOWNERS`): it names two teams in the hosting org. `<slug>-maintainers` owns the general
+  paths and the `sdlc` plugin; `<slug>-admins` owns the security-owned block (CI, `.claude/settings.json` and hooks,
+  the registry, repo scripts, and every plugin's manifest, hooks, MCP config and scripts). Create both teams or edit
+  the file to existing ones, give each write access, and make the maintainers change in
+  `plugins/sdlc/references/OWNERS.md` too. Every plugin directory needs its own CODEOWNERS line, above the
+  security-owned block, and an `OWNERS.md`; CI fails a plugin without both, where the two name different owners, or
+  whose line sits below that block. Code owners only route review until branch protection requires their approval
+  (section 5).
 - **More plugins**: this is one marketplace for many plugins. `docs/PLUGIN-TAXONOMY.md` describes the layers and the
   rules; `python3 scripts/new-plugin.py` scaffolds a new plugin with its owner records.
 - **`.clients`**: list engagement-specific sensitive names one per line (client system names, partner IDs, personal

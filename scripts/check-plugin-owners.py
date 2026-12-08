@@ -14,7 +14,10 @@ import os
 import re
 import sys
 
-CODEOWNERS = 'CODEOWNERS'
+CODEOWNERS = '.github/CODEOWNERS'
+# Plugin lines must sit above this marker: the last matching pattern wins, and the block below it gives the
+# executable and permission-bearing paths to the security owners.
+SECURITY_MARKER = '# --- 3. Security-owned paths'
 REQUIRED_FIELDS = ('Owner team', 'Skill requests', 'Bug reports')
 FIELD_RE = re.compile(r'^\*\*(?P<key>[^*:]+):\*\*\s*(?P<value>.*)$')
 HANDLE_RE = re.compile(r'@[^\s,;]+')
@@ -50,6 +53,23 @@ def read_codeowners():
     return owners
 
 
+def plugin_lines_below_marker():
+    """Plugin directory lines that come after the security-owned marker, where they would override it."""
+    below, seen = [], False
+    with open(CODEOWNERS) as f:
+        for raw in f:
+            if raw.startswith(SECURITY_MARKER):
+                seen = True
+                continue
+            line = raw.split('#', 1)[0].strip()
+            if not seen or not line:
+                continue
+            path = normalize(line.split()[0])
+            if path is not None and path.startswith('plugins/') and path.count('/') == 1:
+                below.append(path)
+    return below
+
+
 def read_fields(path):
     fields = {}
     with open(path) as f:
@@ -72,6 +92,11 @@ def main():
 
     owners = read_codeowners()
     errors = []
+    for path in plugin_lines_below_marker():
+        errors.append(
+            f'CODEOWNERS: the /{path}/ line is below the security-owned marker, where it would take that '
+            f"plugin's hooks, manifest and scripts back from the security owners; move it into the plugins block"
+        )
     for plugin in plugins:
         line_owners = owners.get(f'plugins/{plugin}')
         if line_owners is None:
