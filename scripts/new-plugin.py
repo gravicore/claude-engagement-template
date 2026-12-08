@@ -19,7 +19,8 @@ import sys
 
 CONFIG = '.engagement.json'
 MARKETPLACE = '.claude-plugin/marketplace.json'
-CODEOWNERS = 'CODEOWNERS'
+CODEOWNERS = '.github/CODEOWNERS'
+SECURITY_MARKER = '# --- 3. Security-owned paths'
 PREFIX_RE = re.compile(r'^[a-z][a-z0-9]{1,7}$')
 KEBAB_RE = re.compile(r'^[a-z][a-z0-9-]*[a-z0-9]$')
 OWNER_RE = re.compile(r'^@[A-Za-z0-9][A-Za-z0-9-]*(/[A-Za-z0-9][A-Za-z0-9._-]*)?$')
@@ -90,6 +91,11 @@ def main():
         codeowners = f.read()
     if re.search(rf'^/?plugins/{re.escape(name)}/?\s', codeowners, re.MULTILINE):
         die(f'{CODEOWNERS} already has a line for plugins/{name}/')
+    if SECURITY_MARKER not in codeowners:
+        die(
+            f'{CODEOWNERS} has no "{SECURITY_MARKER}" marker line, so there is no safe place for the plugin line: '
+            f'below the security-owned block it would take the plugin\'s hooks and scripts back. Restore the marker.'
+        )
 
     author = (marketplace.get('owner') or {}).get('name') or prefix
     manifest = {
@@ -128,14 +134,14 @@ def main():
         '- A skill whose output feeds a skill in another plugin ends with a "next step" line naming that skill. It does not\n'
         '  call it.\n'
     )
-    owners_line = f'/plugins/{name}/'.ljust(18) + ' ' + ' '.join(owners) + '\n'
+    owners_line = f'/plugins/{name}/'.ljust(35) + ' ' + ' '.join(owners) + '\n'
     entry = {'name': name, 'description': description, 'source': f'./plugins/{name}', 'version': '0.1.0'}
 
     plan = [
         f'create {plugin_dir}/.claude-plugin/plugin.json',
         f'create {plugin_dir}/references/OWNERS.md',
         f'create {rules_path}',
-        f'append to {CODEOWNERS}: {owners_line.strip()}',
+        f'add to the plugins block of {CODEOWNERS}: {owners_line.strip()}',
         f'append to {MARKETPLACE}: {name} 0.1.0',
     ]
     if args.dry_run:
@@ -154,9 +160,11 @@ def main():
         f.write(owners_md)
     with open(rules_path, 'w') as f:
         f.write(rules_md)
+    # The plugin line goes above the security-owned block: the last matching pattern wins.
+    marker_at = codeowners.find(SECURITY_MARKER)
     with open(CODEOWNERS, 'w') as f:
-        f.write(codeowners if codeowners.endswith('\n') else codeowners + '\n')
-        f.write(owners_line)
+        head = codeowners[:marker_at].rstrip('\n') + '\n'
+        f.write(head + owners_line + '\n' + codeowners[marker_at:])
     marketplace.setdefault('plugins', []).append(entry)
     with open(MARKETPLACE, 'w') as f:
         json.dump(marketplace, f, indent=2)

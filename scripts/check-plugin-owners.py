@@ -14,7 +14,10 @@ import os
 import re
 import sys
 
-CODEOWNERS = 'CODEOWNERS'
+CODEOWNERS = '.github/CODEOWNERS'
+# Plugin lines must sit above this marker: the last matching pattern wins, and the block below it gives the
+# executable and permission-bearing paths to the security owners.
+SECURITY_MARKER = '# --- 3. Security-owned paths'
 REQUIRED_FIELDS = ('Owner team', 'Skill requests', 'Bug reports')
 FIELD_RE = re.compile(r'^\*\*(?P<key>[^*:]+):\*\*\s*(?P<value>.*)$')
 HANDLE_RE = re.compile(r'@[^\s,;]+')
@@ -50,6 +53,26 @@ def read_codeowners():
     return owners
 
 
+def plugin_lines_below_marker():
+    """Plugin directory lines that come after the security-owned marker, where they would override it.
+
+    Returns None when the marker is not in the file: without it nothing can tell which block a line is in.
+    """
+    below, seen = [], False
+    with open(CODEOWNERS) as f:
+        for raw in f:
+            if raw.startswith(SECURITY_MARKER):
+                seen = True
+                continue
+            line = raw.split('#', 1)[0].strip()
+            if not seen or not line:
+                continue
+            path = normalize(line.split()[0])
+            if path is not None and path.startswith('plugins/') and path.count('/') == 1:
+                below.append(path)
+    return below if seen else None
+
+
 def read_fields(path):
     fields = {}
     with open(path) as f:
@@ -72,6 +95,17 @@ def main():
 
     owners = read_codeowners()
     errors = []
+    below = plugin_lines_below_marker()
+    if below is None:
+        errors.append(
+            f'CODEOWNERS: the marker line "{SECURITY_MARKER}" is missing from {CODEOWNERS}. This check and '
+            f'scripts/new-plugin.py find the security-owned block by that exact text; restore it above the block'
+        )
+    for path in below or []:
+        errors.append(
+            f'CODEOWNERS: the /{path}/ line is below the security-owned marker, where it would take that '
+            f"plugin's hooks, manifest and scripts back from the security owners; move it into the plugins block"
+        )
     for plugin in plugins:
         line_owners = owners.get(f'plugins/{plugin}')
         if line_owners is None:

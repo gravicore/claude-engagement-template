@@ -28,8 +28,8 @@
       "consumers": ["humans", "all agents"]
     },
     {
-      "file": "CODEOWNERS",
-      "purpose": "Reference copy of code ownership. Every plugin directory needs its own line (CI check: scripts/check-plugin-owners.py); a wildcard does not count.",
+      "file": ".github/CODEOWNERS",
+      "purpose": "Code ownership. Changes to this file are owned by the admins team. Every plugin directory needs its own line (CI check: scripts/check-plugin-owners.py); a wildcard does not count.",
       "consumers": ["github", "ci"]
     },
     {

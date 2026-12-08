@@ -7,9 +7,8 @@ on:
     paths:
       - ".github/workflows/**"
       - ".claude/hooks/**"
-      - "schemas/**"
       - ".gitleaks.toml"
-      - "CODEOWNERS"
+      - ".github/CODEOWNERS"
 
 jobs:
   request-review:
@@ -26,7 +25,7 @@ jobs:
         run: |
           CHANGED=$(gh pr diff "$PR_NUMBER" \
             --repo "$GITHUB_REPOSITORY" --name-only 2>/dev/null | \
-            grep -E "^(\.github/workflows/|\.claude/hooks/|schemas/|\.gitleaks\.toml|CODEOWNERS)" | \
+            grep -E "^(\.github/workflows/|\.claude/hooks/|\.gitleaks\.toml|\.github/CODEOWNERS)" | \
             tr '\n' ' ' | sed 's/ *$//')
           echo "paths=${CHANGED}" >> "$GITHUB_OUTPUT"
 

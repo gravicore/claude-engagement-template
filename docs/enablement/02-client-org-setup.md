@@ -21,7 +21,7 @@ each phase.
 3. Grant access by team, not by individual: a platform team with admin, a maintainers team with
    write plus code-owner review, all developers with read. The consultancy's contributors get write
    only through a fork or a restricted team, so their changes arrive by pull request.
-4. Run `scripts/init-engagement.sh` (see `TEMPLATE.md`) and edit `CODEOWNERS` to the client's real
+4. Run `scripts/init-engagement.sh` (see `TEMPLATE.md`) and edit `.github/CODEOWNERS` to the client's real
    teams. Init takes a short engagement prefix (`--prefix`): plugins and skills authored for the
    engagement are named with it, while the generic `sdlc` plugin stays unprefixed. The marketplace
    `name` in `.claude-plugin/marketplace.json` defaults to that prefix (`--marketplace` overrides
